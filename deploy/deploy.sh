@@ -14,7 +14,7 @@ export PATH="${PATH}:/usr/local/sbin:/usr/sbin:/sbin"
 #   BASE_DIR         Directorio base de despliegues (default: /var/www/yonkode)
 #   KEEP_RELEASES    Cantidad de releases a conservar (default: 5)
 #   HEALTHCHECK_URL  URL para validar respuesta HTTP (default: https://yonkode.dev)
-#   NGINX_RELOAD     "true" para validar y recargar Nginx (default: true)
+#   NGINX_RELOAD     "true" para validar y recargar Nginx (default: false)
 #   BUILD_OUTPUT_DIR Carpeta de salida del build si hay package.json (auto: dist/build/out)
 # ==============================================================================
 
@@ -26,7 +26,7 @@ RELEASES_DIR="${BASE_DIR}/releases"
 CURRENT_LINK="${BASE_DIR}/current"
 KEEP_RELEASES="${KEEP_RELEASES:-5}"
 HEALTHCHECK_URL="${HEALTHCHECK_URL:-https://yonkode.dev}"
-NGINX_RELOAD="${NGINX_RELOAD:-true}"
+NGINX_RELOAD="${NGINX_RELOAD:-false}"
 BUILD_OUTPUT_DIR="${BUILD_OUTPUT_DIR:-}"
 
 TIMESTAMP="$(date -u +%Y%m%d%H%M%S)"
