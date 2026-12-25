@@ -1,0 +1,25 @@
+name: Deploy a produccion
+
+# Corre en el self-hosted runner instalado en el servidor (usuario yucef).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+# Un solo deploy a la vez; si llega otro push, espera al actual.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Validar y desplegar
+        env:
+          HEALTHCHECK_URL: https://yonkode.dev
+        run: bash deploy/deploy.sh
