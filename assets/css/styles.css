@@ -1,0 +1,336 @@
+/* ==========================================================================
+   YonKode — Pure Kinetic Minimalism ("Sitio en construcción")
+   ========================================================================== */
+
+:root {
+  --bg: #05070c;
+  --text: #eef5ff;
+  --cyan: #38f2ff;
+  --mint: #22f59e;
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ==========================================================================
+   Canvas & Atmospheric Depth
+   ========================================================================== */
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  display: block;
+}
+
+.ambient-glow {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  filter: blur(120px);
+  will-change: transform;
+}
+
+.ambient-glow--primary {
+  width: 56vw;
+  height: 56vw;
+  max-width: 780px;
+  max-height: 780px;
+  top: -16%;
+  left: -8%;
+  background: radial-gradient(circle, rgba(56, 242, 255, 0.16) 0%, transparent 70%);
+  animation: driftA 18s ease-in-out infinite alternate;
+}
+
+.ambient-glow--secondary {
+  width: 52vw;
+  height: 52vw;
+  max-width: 720px;
+  max-height: 720px;
+  bottom: -20%;
+  right: -10%;
+  background: radial-gradient(circle, rgba(34, 245, 158, 0.13) 0%, rgba(56, 242, 255, 0.04) 45%, transparent 72%);
+  animation: driftB 22s ease-in-out infinite alternate;
+}
+
+.cursor-aura {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 540px;
+  height: 540px;
+  margin-left: -270px;
+  margin-top: -270px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle, rgba(56, 242, 255, 0.1) 0%, rgba(34, 245, 158, 0.03) 36%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  will-change: transform;
+}
+
+.cursor-aura.is-visible {
+  opacity: 1;
+}
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, transparent 35%, rgba(3, 5, 10, 0.78) 100%);
+}
+
+@keyframes driftA {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(6vw, 5vh, 0) scale(1.12); }
+}
+
+@keyframes driftB {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-6vw, -5vh, 0) scale(1.14); }
+}
+
+/* ==========================================================================
+   Centered Kinetic Monolith
+   ========================================================================== */
+
+.center-stage {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  perspective: 1200px;
+}
+
+.monolith {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(22px, 3.6vh, 36px);
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: monolithEnter 1.2s var(--ease-out-expo) both;
+}
+
+@keyframes monolithEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Emblem SVG */
+.emblem {
+  width: clamp(220px, 32vw, 310px);
+  height: clamp(220px, 32vw, 310px);
+  display: grid;
+  place-items: center;
+}
+
+.emblem__svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.orbit-cw {
+  transform-origin: 160px 160px;
+  animation: spinCW 28s linear infinite;
+}
+
+.orbit-ccw {
+  transform-origin: 160px 160px;
+  animation: spinCCW 20s linear infinite;
+}
+
+.hex-flow {
+  stroke-dasharray: 120 460;
+  stroke-dashoffset: 580;
+  animation: traceLoop 4.6s linear infinite;
+}
+
+.hex-flow--reverse {
+  stroke-dasharray: 90 360;
+  stroke-dashoffset: 0;
+  animation: traceLoopRev 5.4s linear infinite;
+}
+
+.hex-inner-breathe {
+  transform-origin: 160px 160px;
+  animation: gentleBreathe 6s ease-in-out infinite;
+}
+
+.radar-ring {
+  transform-origin: 160px 160px;
+  animation: radarExpand 4.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.radar-ring--delay {
+  animation-delay: 2.2s;
+}
+
+.core-stroke {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  animation: drawCore 1.3s var(--ease-out-expo) 0.25s forwards;
+}
+
+.core-stroke--d1 {
+  animation-delay: 0.45s;
+}
+
+.core-stroke--d2 {
+  animation-delay: 0.62s;
+}
+
+.core-spark {
+  transform-origin: 160px 162px;
+  animation: sparkPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes spinCW {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spinCCW {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes traceLoop {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes traceLoopRev {
+  to { stroke-dashoffset: 450; }
+}
+
+@keyframes gentleBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+@keyframes radarExpand {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
+}
+
+@keyframes drawCore {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes sparkPulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.42); opacity: 1; }
+}
+
+/* Single Centered Title */
+.status-title {
+  margin: 0;
+  font-size: clamp(1.35rem, 3.1vw, 2.35rem);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  background: linear-gradient(100deg, rgba(240, 247, 255, 0.72) 0%, #ffffff 34%, var(--cyan) 54%, var(--mint) 74%, rgba(240, 247, 255, 0.75) 100%);
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 36px rgba(56, 242, 255, 0.18);
+  animation: titleShimmer 6.5s ease-in-out infinite, titleReveal 1s var(--ease-out-expo) 0.35s both;
+}
+
+@keyframes titleShimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes titleReveal {
+  from {
+    opacity: 0;
+    letter-spacing: 0.28em;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.14em;
+    transform: translateY(0);
+  }
+}
+
+/* Luminous Energy Beam Bar */
+.beam-track {
+  position: relative;
+  width: clamp(140px, 24vw, 240px);
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(148, 179, 214, 0.16);
+  overflow: hidden;
+}
+
+.beam-track__glow {
+  position: absolute;
+  inset: 0;
+  width: 44%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--cyan), var(--mint), transparent);
+  box-shadow: 0 0 18px var(--cyan);
+  animation: beamGlide 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes beamGlide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(330%); }
+}
+
+/* ==========================================================================
+   Reduced Motion Accessibility
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

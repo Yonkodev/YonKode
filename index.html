@@ -3,12 +3,114 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>YonKode — Consultoría de Software</title>
+  <title>YonKode — Sitio en construcción</title>
+  <meta name="description" content="YonKode — Sitio en construcción.">
+  <meta name="theme-color" content="#05070c">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305070c'/%3E%3Cpath d='M18 16 L32 32 L46 16 M32 32 L32 48 M38 34 L48 48' stroke='%2338f2ff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%2322f59e'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/styles.css?v=2">
 </head>
 <body>
-  <main>
-    <h1>YonKode</h1>
-    <p>Consultoría de software. Sitio en construcción.</p>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <div class="ambient-glow ambient-glow--primary" aria-hidden="true"></div>
+  <div class="ambient-glow ambient-glow--secondary" aria-hidden="true"></div>
+  <div class="cursor-aura" id="cursorAura" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <main class="center-stage">
+    <div class="monolith" id="monolith">
+      <div class="emblem" aria-hidden="true">
+        <svg class="emblem__svg" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="hexStroke" x1="64" y1="48" x2="256" y2="272" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#38f2ff" stop-opacity="0.75"/>
+              <stop offset="0.5" stop-color="#9beeff" stop-opacity="0.25"/>
+              <stop offset="1" stop-color="#22f59e" stop-opacity="0.75"/>
+            </linearGradient>
+            <linearGradient id="beamCyan" x1="60" y1="60" x2="260" y2="260" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#38f2ff" stop-opacity="0"/>
+              <stop offset="0.5" stop-color="#38f2ff"/>
+              <stop offset="1" stop-color="#22f59e" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="beamMint" x1="260" y1="60" x2="60" y2="260" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#22f59e" stop-opacity="0"/>
+              <stop offset="0.5" stop-color="#22f59e"/>
+              <stop offset="1" stop-color="#38f2ff" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#38f2ff" stop-opacity="0.24"/>
+              <stop offset="55%" stop-color="#22f59e" stop-opacity="0.06"/>
+              <stop offset="100%" stop-color="#05070c" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="glowSoft" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3.5" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Soft inner core glow -->
+          <circle cx="160" cy="160" r="108" fill="url(#coreGlow)"/>
+
+          <!-- Expanding radar pulses -->
+          <circle class="radar-ring" cx="160" cy="160" r="76" stroke="#38f2ff" stroke-width="1"/>
+          <circle class="radar-ring radar-ring--delay" cx="160" cy="160" r="76" stroke="#22f59e" stroke-width="1"/>
+
+          <!-- Outer calibrated orbital ring (clockwise) -->
+          <g class="orbit-cw">
+            <circle cx="160" cy="160" r="144" stroke="rgba(148, 179, 214, 0.14)" stroke-width="1"/>
+            <circle cx="160" cy="160" r="144" stroke="rgba(56, 242, 255, 0.42)" stroke-width="1.2" stroke-dasharray="2 16"/>
+            <path d="M160 16 A144 144 0 0 1 262 58" stroke="#38f2ff" stroke-width="1.5" stroke-linecap="round" opacity="0.7" filter="url(#glowSoft)"/>
+            <path d="M160 304 A144 144 0 0 1 58 262" stroke="#22f59e" stroke-width="1.5" stroke-linecap="round" opacity="0.65" filter="url(#glowSoft)"/>
+            <circle cx="262" cy="58" r="3" fill="#38f2ff" filter="url(#glowSoft)"/>
+            <circle cx="58" cy="262" r="2.6" fill="#22f59e" filter="url(#glowSoft)"/>
+          </g>
+
+          <!-- Mid orbital ring (counter-clockwise) -->
+          <g class="orbit-ccw">
+            <circle cx="160" cy="160" r="118" stroke="rgba(148, 179, 214, 0.12)" stroke-width="1" stroke-dasharray="6 10"/>
+            <path d="M42 160 A118 118 0 0 1 92 64" stroke="url(#beamMint)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M278 160 A118 118 0 0 1 228 256" stroke="url(#beamCyan)" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="92" cy="64" r="2.4" fill="#22f59e"/>
+            <circle cx="228" cy="256" r="2.4" fill="#38f2ff"/>
+          </g>
+
+          <!-- Architectural outer hexagon + flowing energy beam -->
+          <polygon points="160,64 243,112 243,208 160,256 77,208 77,112" stroke="url(#hexStroke)" stroke-width="1.25" fill="rgba(7, 12, 22, 0.55)"/>
+          <polygon class="hex-flow" points="160,64 243,112 243,208 160,256 77,208 77,112" stroke="url(#beamCyan)" stroke-width="2.2" stroke-linejoin="round" filter="url(#glowSoft)"/>
+
+          <!-- Inner rotated precision hexagon -->
+          <g class="hex-inner-breathe">
+            <polygon points="160,86 224,123 224,197 160,234 96,197 96,123" stroke="rgba(56, 242, 255, 0.22)" stroke-width="1" fill="rgba(56, 242, 255, 0.025)"/>
+            <polygon class="hex-flow hex-flow--reverse" points="160,86 224,123 224,197 160,234 96,197 96,123" stroke="url(#beamMint)" stroke-width="1.6" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Geometric YK Core Sculpture -->
+          <g filter="url(#glowSoft)">
+            <path class="core-stroke" d="M126 126 L160 162 L194 126" stroke="#f4f8ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="core-stroke core-stroke--d1" d="M160 162 L160 198" stroke="#38f2ff" stroke-width="4" stroke-linecap="round"/>
+            <path class="core-stroke core-stroke--d2" d="M172 170 L195 196" stroke="#22f59e" stroke-width="3.6" stroke-linecap="round"/>
+            <circle class="core-spark" cx="160" cy="162" r="4.5" fill="#22f59e"/>
+          </g>
+        </svg>
+      </div>
+
+      <h1 class="status-title">Sitio en construcción</h1>
+
+      <div class="beam-track" aria-hidden="true">
+        <span class="beam-track__glow"></span>
+      </div>
+    </div>
   </main>
+
+  <script src="assets/js/app.js?v=2" defer></script>
 </body>
 </html>
