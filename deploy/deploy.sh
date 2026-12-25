@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+# Los runners de GitHub Actions suelen tener un PATH reducido sin /usr/sbin.
+export PATH="${PATH}:/usr/local/sbin:/usr/sbin:/sbin"
+
 # ==============================================================================
 # Deploy atómico para YonKode (self-hosted runner en Linux, usuario yucef)
 #
@@ -47,8 +50,11 @@ rollback() {
       log "Revirtiendo a la release anterior: ${PREV_RELEASE}"
       ln -sfn "${PREV_RELEASE}" "${CURRENT_LINK}.tmp"
       mv -Tf "${CURRENT_LINK}.tmp" "${CURRENT_LINK}"
-      if [[ "${NGINX_RELOAD}" == "true" ]] && command -v nginx >/dev/null 2>&1; then
-        sudo -n systemctl reload nginx || true
+      if [[ "${NGINX_RELOAD}" == "true" ]]; then
+        SYSTEMCTL_BIN="$(command -v systemctl || true)"
+        if [[ -n "${SYSTEMCTL_BIN}" ]]; then
+          sudo -n "${SYSTEMCTL_BIN}" reload nginx || true
+        fi
       fi
     else
       log "No hay release anterior para hacer rollback; removiendo enlace fallido."
@@ -149,11 +155,14 @@ SWAPPED="true"
 
 # 6. Validar y recargar Nginx
 if [[ "${NGINX_RELOAD}" == "true" ]]; then
-  command -v nginx >/dev/null 2>&1 || fail "nginx no está instalado (o define NGINX_RELOAD=false)."
-  log "Validando configuración de Nginx..."
-  sudo -n nginx -t || fail "Falló 'sudo -n nginx -t'. Verifica permisos sudoers para el usuario del runner."
+  NGINX_BIN="$(command -v nginx || true)"
+  [[ -n "${NGINX_BIN}" ]] || fail "nginx no está instalado o no está en PATH (o define NGINX_RELOAD=false)."
+  SYSTEMCTL_BIN="$(command -v systemctl || true)"
+  [[ -n "${SYSTEMCTL_BIN}" ]] || fail "systemctl no está disponible en PATH."
+  log "Validando configuración de Nginx (${NGINX_BIN})..."
+  sudo -n "${NGINX_BIN}" -t || fail "Falló 'sudo -n ${NGINX_BIN} -t'. Verifica permisos sudoers para el usuario del runner."
   log "Recargando Nginx..."
-  sudo -n systemctl reload nginx || fail "Falló 'sudo -n systemctl reload nginx'."
+  sudo -n "${SYSTEMCTL_BIN}" reload nginx || fail "Falló 'sudo -n ${SYSTEMCTL_BIN} reload nginx'."
 else
   log "NGINX_RELOAD=false; se omite recarga de Nginx."
 fi
